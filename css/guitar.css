@@ -1,0 +1,4 @@
+.embedded #instrument-toggle,.piano-box[hidden]{display:none!important}
+#instrument-toggle,.guitar2 button{padding:.55em 1em;border-radius:2em;color:white;background:#6048d9;cursor:pointer}
+.guitar2{display:grid;justify-items:center;gap:6px;text-align:center}
+.guitar2 svg{width:min(100%,230px);text-anchor:middle;direction:ltr;font:600 15px monospace}
