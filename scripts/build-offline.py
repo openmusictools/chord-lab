@@ -47,8 +47,6 @@ extra = """(function(){
 script_hashes.append("'sha256-"+base64.b64encode(hashlib.sha256(extra.encode()).digest()).decode()+"'")
 page = page.replace('</body>', '<script>'+extra+'</script></body>')
 page = page.replace("script-src 'self'", 'script-src ' + ' '.join(script_hashes)).replace("style-src 'self'", "style-src 'unsafe-inline'").replace("font-src 'self'", "font-src data:").replace("img-src 'self' data:", "img-src data:")
-licenses = [ROOT/'js/vendor/TONAL-LICENSE.txt', *sorted((ROOT/'assets/fonts').glob('OFL-*.txt'))]
-page = page.replace('</body>', '<details class="app"><summary>רישיונות צד שלישי</summary><pre dir="ltr" style="white-space:pre-wrap">'+html.escape('\n\n'.join(f.name+'\n'+f.read_text() for f in licenses))+'</pre></details></body>')
 output = ROOT/'downloads/chord-lab.htm'
 output.parent.mkdir(exist_ok=True)
 # Fail the build if the generated download regresses to the old download control.
@@ -58,3 +56,4 @@ assert 'href="downloads/chord-lab.htm"' not in page, 'Download button remained i
 assert 'offline-download' not in page, 'Old re-download control remained'
 output.write_text(page)
 print(f'Built {output.name}: {output.stat().st_size:,} bytes')
+

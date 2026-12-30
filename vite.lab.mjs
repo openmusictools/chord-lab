@@ -1,0 +1,1 @@
+export default {publicDir:false,define:{'process.env.NODE_ENV':'"production"'},build:{lib:{entry:'guitar-entry.tsx',formats:['iife'],name:'ChordGuitar',fileName:()=> 'guitar.js'},outDir:'js',emptyOutDir:false,minify:true}}
