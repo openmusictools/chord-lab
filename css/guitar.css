@@ -1,4 +1,35 @@
-.embedded #instrument-toggle,.piano-box[hidden]{display:none!important}
-#instrument-toggle,.guitar2 button{padding:.55em 1em;border-radius:2em;color:white;background:#6048d9;cursor:pointer}
-.guitar2{display:grid;justify-items:center;gap:6px;text-align:center}
-.guitar2 svg{width:min(100%,230px);text-anchor:middle;direction:ltr;font:600 15px monospace}
+:root{--bg:#f5f4fc;--cream:#272340;--gold:#6049d8;--gold-hi:#5036c0;--border:#e9e6f2;--muted:#675f80;--rs:16px;--r:26px}
+body{background:radial-gradient(ellipse at right top,#5ee1c322,transparent 45%),var(--bg)}
+.app{max-width:1130px}
+header{border:0;padding-bottom:0;flex-wrap:wrap}
+.logo h1{font:800 25px Arial;letter-spacing:-1px}
+.logo-icon{color:white;background:#624adb;border:0;border-radius:14px}
+.card{min-width:0;border-radius:26px;box-shadow:0 5px 18px #32246208}
+.card-hdr{background:var(--card);padding:16px 20px}
+.card-hdr .dot{box-shadow:0 0 0 4px #18b69d22}
+.card-hdr h2{font-size:17px;color:var(--cream)}
+.sec-lbl,.info-lbl{font-size:14px}
+.sel-btn,.txt-input,.go-btn,.close-btn,.ghost-btn{border-radius:20px;min-height:40px}
+.sel-btn{font-weight:600;background:var(--card);color:var(--cream)}
+.sel-btn.on,.go-btn,.close-btn{background:#624adb;color:white}
+.chord-hero{background:linear-gradient(108deg,#8762ff0a,#ad94ff1a);padding:17px 8px}
+.chord-name{font:750 clamp(36px,6vw,66px) Arial;letter-spacing:-1px;-webkit-text-fill-color:var(--gold);overflow-wrap:anywhere}
+.chord-name,.guitar2 svg{direction:ltr}
+.notes-row{margin:16px;border-radius:18px}
+.note-chip{border-radius:12px}
+.info-sections{border-top:1px solid var(--border)}
+.instruments{display:flex;justify-content:center;gap:10px;align-items:center;flex-wrap:wrap;padding:4px 8px}
+.instruments div{display:flex;border-radius:30px;background:#8872ef20;padding:4px}
+.instruments button,.guitar2 button{padding:8px 22px;border-radius:28px;color:var(--gold);font-weight:650;cursor:pointer;border:none;background:transparent}
+.instruments [aria-pressed=true],.guitar2 button{color:white;background:#6048d9}
+#hand{font-size:14px;cursor:pointer}
+#left-guitar{accent-color:var(--gold)}
+.guitar2{display:grid;justify-items:center;gap:10px;text-align:center;padding:10px 8px 20px}
+.guitar2 strong,.embedded .instruments,.embedded #guitar-diagram,[hidden]{display:none!important}
+.guitar2 svg{width:min(100%,240px);text-anchor:middle;direction:ltr;font:600 15px monospace}
+#licenses{padding:20px;max-height:82dvh;overflow:auto;width:min(94vw,620px)}
+#licenses summary{padding:14px;cursor:pointer;border-bottom:1px solid var(--border)}
+#licenses pre{direction:ltr;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 monospace}
+#license-close{margin-top:14px}
+footer{justify-content:center}
+@media(max-width:560px){body{padding:12px 9px}header{margin-bottom:12px;gap:10px}.card-body{gap:12px;padding:14px}.card-hdr{padding:11px 15px}.sel-btn{min-height:37px}.hdr-actions{gap:5px}.hdr-actions .pill-btn{font-size:12px;padding-inline:9px}.app main{gap:12px}.instruments button{padding:8px 15px}}
