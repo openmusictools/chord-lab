@@ -167,7 +167,7 @@
     setText('chord-type', E.noteHebrewFull(chord.root) + ' · ' + chord.typeHe);
     if (!$('bass-options').hidden) renderBass();
     const notes = chord.keys.map(k => k.note);
-    fillNotes($('notes-row'), notes, chord.keys.map(k => k.degree));
+    fillNotes($('notes-row'), notes, chord.keys.map(k => k.isBass ? ['בס', k.degree].filter(Boolean).join(' · ') : k.degree));
     $('notes-row').setAttribute('aria-label', 'תווי האקורד: ' + notes.map(E.noteHebrewFull).join(', '));
 
     $('aliases').textContent = chord.aliases.length ? chord.aliases.join('  ·  ') : '—';
@@ -225,6 +225,7 @@
   /* ---------- manual input ---------- */
   function showMsg(text, isErr) {
     const m = $('manual-msg');
+    $('manual').setAttribute('aria-invalid',String(!!isErr));
     m.textContent = text || '';
     m.classList.toggle('err', !!isErr);
   }
@@ -240,6 +241,7 @@
   let toastTimer;
   function toast(text) {
     const t = $('toast');
+    if(t.dataset.material){window.dispatchEvent(new CustomEvent('lab-toast',{detail:text}));return;}
     t.textContent = text; t.classList.add('show');
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
   }
@@ -256,7 +258,13 @@
       const ta = document.createElement('textarea');
       ta.value = url.href; document.body.appendChild(ta); ta.select();
       let ok = false; try { ok = document.execCommand('copy'); } catch (_) { /* ignore */ }
-      ta.remove(); if (ok) toast('הקישור הועתק'); else prompt('העתיקו את הקישור', url.href);
+      ta.remove(); if (ok) toast('הקישור הועתק'); else {
+        const field = document.createElement('input');
+        field.value = url.href; field.dir = 'ltr'; field.readOnly = true;
+        field.className = 'txt-input'; field.setAttribute('aria-label','העתיקו את הקישור');
+        $('copy-link').after(field); field.select();
+        field.onblur = () => field.remove();
+      }
     }
   }
   function loadFromUrl(initial) {
@@ -338,7 +346,7 @@
       diagram.querySelector('svg')?.animate([{opacity:.48},{opacity:1}],{duration:150});
     }).observe(diagram,{attributes:true,attributeFilter:['hidden','transform','x','y'],subtree:true,childList:true});
     $('manual-form').addEventListener('submit', onManual);
-    $('manual').addEventListener('input', () => showMsg(''));
+    $('manual-form').addEventListener('input', () => showMsg(''));
     $('sol-toggle').addEventListener('click', () => {
       sol = !sol;
       try { localStorage.setItem('chordlab.sol', sol ? '1' : '0'); } catch (_) { /* ignore */ }

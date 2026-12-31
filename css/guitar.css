@@ -74,3 +74,33 @@ body details>summary{cursor:pointer;background:var(--gold-glow);padding:12px;bor
  @keyframes labEnter{from{opacity:.35;transform:translateY(5px)}}
 }
 @media(prefers-reduced-motion:reduce){.MuiTouchRipple-root{display:none!important}body button:active{transform:none!important}}
+#notes-row{direction:ltr;flex-flow:row nowrap;justify-content:flex-start;overflow-x:auto;padding:8px;gap:4px}
+#notes-row .note-chip{flex:none;min-width:32px;padding:4px 6px}
+#notes-row .note-chip:first-child{margin-left:auto}
+#notes-row .note-chip:last-child{margin-right:auto}
+#notes-row .note-chip i{white-space:nowrap}
+@media(max-width:420px){
+ #notes-row{margin-inline:6px;gap:3px;padding:6px}
+ #notes-row .note-chip{min-width:26px;padding-inline:3px}
+ #notes-row .note-sep{display:none}
+}
+.night{--bg:#14162a;--card:#20233b;--border:#393e5a;--border-hi:#59587d;--gold:#c2b6ff;--gold-hi:#dbd3ff;--cream:#f3f3ff;--muted:#b8c1de;--gold-glow:#373259;--gold-dim:#7164ad;color-scheme:dark}
+.night body{background-image:none}
+.night :is(.pill-btn,.sel-btn,.txt-input,.note-chip,.card-hdr,.toast){background:#292d48}
+.night .chord-hero{background:linear-gradient(135deg,#38315c,#193f43)}
+.night .chord-name{-webkit-text-fill-color:#c5baff}
+.night .notes-row{background:#193f43;border-color:#306563}
+.night :is(.info-val,.enh-row,.info-explain,.dlg-body p){color:var(--muted)}
+.night :is(.go-btn,.close-btn,.sel-btn.on){background:#6554dc}
+#manual-field{flex:1;min-width:0}
+#manual-field .MuiOutlinedInput-root{border-radius:16px;color:var(--cream)}
+#manual-field [aria-invalid=true]~fieldset{border-color:#c13251}
+body dialog[open]{max-height:90dvh;overflow:auto;max-width:94vw}
+@media(prefers-reduced-motion:reduce){body *,body *::after{transition-duration:0s!important;animation-duration:0s!important}}
+.night #manual-msg.err{color:#ffb4bd}
+.night #manual-field [aria-invalid=true]~fieldset{border-color:#ffb4bd}
+#fb-stars .star{flex:1;min-width:0;padding:5px 0;line-height:1.2}
+.night #fb-stars .star:not(.on){color:var(--muted)}
+.night #fb-dialog{--fb-paper:var(--card);--fb-ink:var(--cream);--fb-soft:#373259;--fb-accent:#c2b6ff}
+.night #fb-dialog :is(.go-btn,.close-btn){color:#201933}
+.night #fb-dialog .fb-note{color:var(--muted)}

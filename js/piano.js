@@ -85,7 +85,7 @@
       else if (isWhite) lbl.textContent = E.noteLabel(WHITE[pc], mode);
       else BLACK[pc].forEach(n => lbl.appendChild(el('', E.noteLabel(n, mode))));
     }
-    container.setAttribute('aria-label', 'מקלדת פסנתר. תווי האקורד: ' + chord.notes.map(E.noteHebrewFull).join(', '));
+    container.setAttribute('aria-label', 'מקלדת פסנתר. תווי האקורד: ' + chord.keys.map(k => E.noteHebrewFull(k.note)).join(', '));
     }
     function settle() {
       if (state.revision !== revision) return;

@@ -221,3 +221,18 @@ test('guitar alternatives survive dictionary naming and contain no exact duplica
   for(const [a,b] of [['F##m7','Gm7'],['CMadd9','Cadd9'],['C6add9/G','C69/G'],['C7#5','Caug7']])
     assert.deepEqual(guitarShapes(a,catalogue),guitarShapes(b,catalogue))
 })
+
+test('compact keyboard keeps the bass, root and every chord tone',()=>{
+ for(const [name,notes,midi] of [
+  ['C','C E G',[60,64,67]],['C/E','E G C',[64,67,72]],['C/G','G C E',[67,72,76]],
+  ['C7/E','E G Bb C',[64,67,70,72]],['C/D','D E G C',[62,64,67,72]],
+  ['Cmaj7/B','B C E G',[71,72,76,79]],['C/F#','F# G C E',[66,67,72,76]]
+ ]){
+  const c=E.parse(name).chord
+  assert.deepEqual(Array.from(c.keys,k=>k.midi),midi,name)
+  assert.equal(c.keys.map(k=>k.note).join(' '),notes)
+  assert.equal(c.keys.filter(k=>k.isBass).length,Number(name.includes('/')))
+  assert.equal(c.keys.find(k=>k.isRoot).note,'C')
+  for(const k of c.keys)if(c.notes.includes(k.note))assert.equal(k.degree,c.degrees[c.notes.indexOf(k.note)])
+ }
+})

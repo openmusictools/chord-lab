@@ -1,3 +1,5 @@
+import TextField from '@mui/material/TextField'
+import Snackbar from '@mui/material/Snackbar'
 import GlobalStyles from '@mui/material/GlobalStyles'
 import React,{useState,useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
@@ -13,6 +15,15 @@ import {Guitar} from './src/Guitar'
 const el=(id:string)=>document.getElementById(id)!
 const label=el('chord-name'),box=el('guitar-diagram'),piano=document.querySelector<HTMLElement>('.piano-box')!
 const embedded=window.parent!==window
+if(!embedded){
+ const scheme=matchMedia('(prefers-color-scheme: dark)')
+ const sync=()=>document.documentElement.classList.toggle('night',scheme.matches)
+ sync()
+ scheme.addEventListener('change',sync)
+}
+const field=document.createElement('div')
+field.id='manual-field'
+el('manual').replaceWith(field)
 let initial={guitar:false,left:false}
 try{
  if(embedded){
@@ -29,6 +40,13 @@ const groups=['root-sel','acc-sel','type-sel','extended-type-sel'].map(id=>{
 function Controls(){
  const [guitar,select]=useState(!!initial.guitar),[left,mirror]=useState(!!initial.left)
  const [light,mode]=useState(!document.documentElement.classList.contains('night'))
+ const [toast,tell]=useState('')
+ useEffect(()=>{
+  const show=(event:Event)=>tell((event as CustomEvent).detail)
+  el('toast').dataset.material='true'
+  window.addEventListener('lab-toast',show)
+  return ()=>window.removeEventListener('lab-toast',show)
+ },[])
  const [name,change]=useState(label.textContent)
  useEffect(()=>{
   const observer=new MutationObserver(()=>{change(label.textContent);mode(!document.documentElement.classList.contains('night'))})
@@ -56,6 +74,8 @@ function Controls(){
   "body dialog":{borderRadius:24,boxShadow:theme.shadows[8]},
   "body dialog::backdrop":{background:"#12102977",backdropFilter:"blur(4px)"}
  })}/>
+ {createPortal(<TextField fullWidth size="small" id="manual" autoComplete="off" placeholder="C/E" slotProps={{htmlInput:{dir:'ltr',maxLength:24,autoCapitalize:'off',spellCheck:false,'aria-describedby':'manual-msg'}}}/>,field)}
+ {createPortal(<Snackbar open={!!toast} message={toast} autoHideDuration={2300} onClose={()=>tell('')} slotProps={{content:{role:'status'}}}/>,document.body)}
  {groups.map(({node,options})=>createPortal(options.map(({text,attrs,cls},i)=><Button key={i} variant="outlined" className={cls} {...attrs}>{text}</Button>),node,node.id))}
  <ToggleButtonGroup exclusive value={guitar?'guitar':'keys'} aria-label="כלי נגינה" onChange={(_,v)=>{if(v)select(v==='guitar')}}>
  <ToggleButton id="keys-toggle" value="keys">קלידים</ToggleButton>

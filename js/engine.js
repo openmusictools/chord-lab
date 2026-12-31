@@ -111,10 +111,16 @@
     const bass = bassPc === root.chroma ? '' : bassName;
     const slash = bass ? '/' + bass : '';
     if (bass) {
-      const index = keys.findIndex(k => k.midi % 12 === bassPc);
-      const key = index < 0 ? {} : keys.splice(index, 1)[0];
-      keys.unshift({ ...key, midi: rootBase - (root.chroma - bassPc + 12) % 12,
-        note: bass, degree: 'בס', isBass: true });
+      // The nearest occurrence of each pitch class above this bass minimizes the span.
+      const floor = KEY_LOW + bassPc;
+      for (const key of keys) key.midi = floor + (key.midi % 12 - bassPc + 12) % 12;
+      keys.sort((a, b) => a.midi - b.midi);
+      if (keys[0].midi === floor) {
+        keys[0].note = bass;
+        keys[0].isBass = true;
+      } else {
+        keys.unshift({midi: floor, note: bass, isBass: true, isRoot: false, degree: ''});
+      }
     }
     // Same keys, different spelling (B# major sounds like C major but its notes are B# D## F##).
     const enharmonic = [];
