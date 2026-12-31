@@ -27,7 +27,7 @@
       <div><h1>Chord Lab</h1><p>מילון אקורדים דיגיטלי</p></div>
     </div>
     <div class="hdr-actions"><a class="pill-btn" href="https://openmusictools.github.io/">דף הבית של כלי מוזיקה פתוחים</a>
-      <a class="pill-btn download-btn" href="downloads/chord-lab.htm" download="chord-lab.htm">↓ הורד לשימוש לא מקוון</a>
+      <a class="pill-btn download-btn" href="downloads/chord-lab.htm" download="chord-lab.htm">↓ הורדה לשימוש ללא אינטרנט</a>
       <button id="sol-toggle" class="pill-btn" type="button" aria-pressed="false">דו רה מי</button>
       <button class="pill-btn" type="button" data-open-feedback>משוב</button>
       <button id="help-btn" class="pill-btn round" type="button" aria-label="עזרה">?</button>
@@ -40,8 +40,8 @@
     <section class="card" aria-labelledby="h-pick">
       <div class="card-hdr"><span class="dot"></span><h2 id="h-pick">בחירת אקורד</h2></div>
       <div class="card-body">
-        <div><div class="sec-lbl" id="l-root">תו בסיס</div><div class="btn-row" id="root-sel" role="group" aria-labelledby="l-root"></div></div>
-        <div><div class="sec-lbl" id="l-acc">היתק</div><div class="btn-row" id="acc-sel" role="group" aria-labelledby="l-acc"></div></div>
+        <div><div class="sec-lbl" id="l-root">שורש האקורד</div><div class="btn-row" id="root-sel" role="group" aria-labelledby="l-root"></div></div>
+        <div><div class="sec-lbl" id="l-acc">דיאז או במול</div><div class="btn-row" id="acc-sel" role="group" aria-labelledby="l-acc"></div></div>
         <div><div class="sec-lbl" id="l-type">סוג אקורד</div><div class="btn-row" id="type-sel" role="group" aria-labelledby="l-type"></div>
         <div class="type-actions">
           <button class="ghost-btn" id="more-types" type="button" aria-expanded="false" aria-controls="extended-types">הצג אקורדים מורחבים ▾</button>
@@ -67,7 +67,7 @@
     <section class="card" aria-labelledby="h-out">
       <div class="card-hdr">
         <span class="dot"></span><h2 id="h-out">תוצאה</h2>
-        <button id="copy-link" class="link-btn" type="button">🔗 העתק קישור</button>
+        <button id="copy-link" class="link-btn" type="button">🔗 העתקת קישור</button>
       </div>
       <div class="chord-hero">
         <div class="chord-name" id="chord-name" dir="ltr"></div>
@@ -84,7 +84,7 @@
         <div class="info-block"><div class="info-lbl">שמות וסימונים נוספים</div><div class="info-val" id="aliases" dir="ltr"></div></div>
         <div class="info-block" id="enh-block" hidden>
           <div class="info-lbl">שמות אנהרמוניים</div>
-          <p class="info-explain">שמות שונים לאותם צלילים.</p>
+          <p class="info-explain">אותם צלילים בכתיב אחר. לחצו על שם כדי להציג אותו.</p>
           <div id="enh-list"></div>
           <p class="info-explain" id="exotic-note" hidden>באיות הזה יש היתקים משולשים — זה נכון תאורטית, אבל בפועל כותבים בדרך כלל את השקול האנהרמוני.</p>
         </div>
@@ -1392,13 +1392,14 @@ SOFTWARE.
 <div id="toast" class="toast" aria-hidden="true"></div>
 
 <dialog id="help-dialog" aria-labelledby="help-title">
-  <div class="card-hdr"><span class="dot"></span><h2 id="help-title">אודות Chord Lab</h2></div>
+  <div class="card-hdr"><span class="dot"></span><h2 id="help-title">איך משתמשים במילון?</h2></div>
   <div class="dlg-body">
-    <p>בחרו אקורד וראו את תוויו בקלידים ובגיטרה.</p>
-    <p><strong>בחירה מהירה:</strong> תו בסיס, היתק (כולל במול כפול ודיאז כפול) וסוג.</p>
-    <p><strong>הקלדה ידנית:</strong> <code dir="ltr">F#m7</code>, <code dir="ltr">Bbmaj7</code>, <code dir="ltr">Cø</code>, <code dir="ltr">Ebb</code>…</p>
-    <p><strong>איות נכון:</strong> אקורד C מורכב מ־C E G, אקורד B♯ מורכב מ־B♯ D𝄪 F𝄪. הקלידים זהים, אבל השמות — לא. הפסנתר מסמן את הקלידים ומציג עליהם את האיות של האקורד שנבחר.</p>
-    <p><strong>קישור:</strong> כתובת הדף משתנה עם האקורד, אפשר לשתף או לרענן.</p>
+    <p><strong>חיפוש אקורד</strong> — בחרו את שורש האקורד, הוסיפו דיאז או במול לפי הצורך ובחרו סוג. אפשר גם להקליד שם כמו <bdi>F#m7</bdi> או <bdi>Bbmaj7</bdi> וללחוץ על ״הצג״.</p>
+    <p><strong>בחירת בס</strong> — לחצו על ״שנה בס״ ובחרו את הצליל הנמוך ביותר. אפשר גם להקליד <bdi>C/E</bdi> כדי לנגן דו מז׳ור עם מי בבס. כדי לחזור לבס הרגיל בחרו ״שורש״.</p>
+    <p><strong>קלידים</strong> — נגנו יחד את הקלידים המודגשים. שמות שונים יכולים להצביע על אותו קליד, למשל <bdi>F#</bdi> ו־<bdi>Gb</bdi>.</p>
+    <p><strong>גיטרה</strong> — המספרים מציינים באיזו אצבע להשתמש. עיגול ריק מסמן מיתר פתוח, וסימן × מציין מיתר שלא מנגנים. הבס מסומן בירוק.</p>
+    <p>כשיש כמה אפשרויות, לחצו על ״אצבוע אחר״ עד שתמצאו תנוחה נוחה. אם אין אצבוע שמור, אפשר לנסות לחשב אצבוע ולבדוק אם הוא נוח לנגינה.</p>
+    <p><strong>שיתוף</strong> — ״העתקת קישור״ יוצרת קישור לאקורד ולבס שבחרתם באתר המילון. אפשר לשלוח אותו גם אם פתחתם את המילון מתוך האפליקציה.</p>
   </div>
   <div class="dlg-ft"><button class="close-btn" type="button" data-close>הבנתי, תודה</button></div>
 </dialog>
@@ -1416,7 +1417,7 @@ SOFTWARE.
 <dialog id="fb-dialog" aria-labelledby="fb-title">
   <div class="card-hdr"><span class="dot"></span><h2 id="fb-title">משוב</h2></div>
   <form id="fb-form" class="dlg-body" novalidate>
-    <div class="sec-lbl" id="fb-rate-lbl">מה דעתך הכללית?</div>
+    <div class="sec-lbl" id="fb-rate-lbl">איך הייתה חוויית השימוש במילון?</div>
     <div id="fb-stars" class="stars" role="radiogroup" aria-labelledby="fb-rate-lbl">
       <button type="button" class="star" role="radio" aria-checked="false" aria-label="כוכב אחד">★</button>
       <button type="button" class="star" role="radio" aria-checked="false" aria-label="2 כוכבים">★</button>
@@ -1429,7 +1430,7 @@ SOFTWARE.
     <textarea id="fb-text" class="txt-input" rows="4" maxlength="2000"></textarea>
     <label class="sec-lbl" for="fb-email">כתובת מייל (לא חובה)</label>
     <input id="fb-email" class="txt-input" type="email" dir="ltr" autocomplete="email">
-    <p class="fb-note">המשוב נשלח ל־Google Forms. כתובת העמוד מצורפת למשוב; מייל הוא לבחירתכם.</p><p id="fb-status" class="fb-status" role="status"></p>
+    <p class="fb-note">המשוב וכתובת העמוד יישלחו ל־Google Forms. אפשר לשלוח משוב גם בלי כתובת מייל.</p><p id="fb-status" class="fb-status" role="status"></p>
     <div class="dlg-actions">
       <button id="fb-submit" class="go-btn" type="submit">שליחה</button>
       <button class="ghost-btn" type="button" data-close>ביטול</button>
