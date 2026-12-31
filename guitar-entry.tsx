@@ -33,14 +33,20 @@ function Controls(){
   const observer=new MutationObserver(()=>{change(label.textContent);mode(!document.documentElement.classList.contains('night'))})
   observer.observe(label,{childList:true,characterData:true,subtree:true})
   observer.observe(document.documentElement,{attributes:true,attributeFilter:['class']})
-  return ()=>observer.disconnect()
+  const sync=()=>{
+   select(label.dataset.instrument==='guitar')
+   mirror(label.dataset.left==='true')
+  }
+  if(embedded && label.dataset.instrument)sync()
+  document.addEventListener('flow-instrument',sync)
+  return ()=>{observer.disconnect();document.removeEventListener('flow-instrument',sync)}
  },[])
  useEffect(()=>{
   box.hidden=!guitar;piano.hidden=guitar
   if(!guitar)window.dispatchEvent(new Event('resize'))
   if(!embedded)try{localStorage.labInstrument=JSON.stringify({guitar,left})}catch{}
  },[guitar,left])
- const chord=name.trim().replaceAll('♯','#').replaceAll('♭','b').replace(/[A-G]b/g,x=>({Db:'C#',Eb:'D#',Gb:'F#',Ab:'G#',Bb:'A#'})[x]||x)
+ const chord=name.trim().replaceAll('♯','#').replaceAll('♭','b')
  return <ThemeProvider theme={themes[+light]}>
  {groups.map(({node,options})=>createPortal(options.map(({text,attrs,cls},i)=><Button key={i} variant="outlined" className={cls} {...attrs}>{text}</Button>),node,node.id))}
  <ToggleButtonGroup exclusive value={guitar?'guitar':'keys'} aria-label="כלי נגינה" onChange={(_,v)=>{if(v)select(v==='guitar')}}>
@@ -48,7 +54,7 @@ function Controls(){
  <ToggleButton id="instrument-toggle" value="guitar">גיטרה</ToggleButton>
  </ToggleButtonGroup>
  {guitar&&<FormControlLabel label="לשמאליים" control={<Switch id="left-guitar" checked={left} onChange={e=>mirror(e.target.checked)}/>}/>}
- {guitar&&createPortal(<Guitar key={chord} name={chord} left={left} license="js/chords-db-LICENSE.txt"/>,box)}
+ {guitar&&createPortal(<Guitar tones={label.dataset.tones?.split(',').map(Number)} key={chord} name={chord} left={left} license="js/chords-db-LICENSE.txt"/>,box)}
  </ThemeProvider>
 }
 createRoot(el('material-controls')).render(<Controls/>)

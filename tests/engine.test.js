@@ -68,7 +68,7 @@ test('parsing', () => {
   assert.equal(ok('D-7').name, 'Dm7');
   assert.equal(ok('Gsus').name, 'Gsus4');
   assert.equal(ok('C9').name, 'C9');
-  for (const bad of ['', 'H', 'Cfoo', 'C/E', 'x'.repeat(40), '123']) assert.equal(E.parse(bad).ok, false, bad);
+  for (const bad of ['', 'H', 'Cfoo', 'C/H', 'x'.repeat(40), '123']) assert.equal(E.parse(bad).ok, false, bad);
 });
 
 test('name round-trips through parse (URL stability)', () => {
@@ -174,4 +174,33 @@ test('catalog covers all Tonal chord types exactly once and keeps important chor
     assert.ok(chord, 'cannot select ' + type.tonal);
     assert.equal(chord.tonal, type.tonal);
   }
+});
+
+test('slash bass, spelling, keyboard order and link parameters', () => {
+  for (const [name,pc] of [['C/E',4],['C/D',2],['F##m7/Bb',10],['Db/F##',7],['C6/9/E',4]]) {
+    const {chord} = E.parse(name);
+    assert.ok(chord,name);
+    assert.equal(chord.keys[0].midi%12,pc);
+    assert.ok(chord.keys[0].isBass);
+    assert.ok(chord.keys.some(k=>k.isRoot));
+    assert.equal(E.build(chord.root,chord.tonal,chord.bass).name,chord.name);
+  }
+  assert.equal(E.parse('C/B#').chord.name,'C');
+  assert.equal(E.parse('F##m7').chord.name,'F##m7');
+  for(const bad of ['C/','C/E/G','C/E###'])assert.equal(E.parse(bad).ok,false,bad);
+});
+test('guitar enharmonics and lowest note',async()=>{
+ const {canonicalName,fingering,pitches}=await import('../src/voicing.js');
+ const shapes=require('../src/shapes.json');
+ assert.equal(canonicalName('F##m7'),'Gm7');
+ assert.equal(canonicalName('Abb7/Cb'),'G7/B');
+ assert.deepEqual(fingering('F##m7'),fingering('Gm7'));
+ for(const [name,list] of Object.entries(shapes)){
+   const bass=name.match(/\/([A-G]#?)$/)?.[1];
+   if(!bass)continue;
+   for(const [f] of list){
+     const low=Math.min(...f.map((v,i)=>v<0?Infinity:v+[40,45,50,55,59,64][i]));
+     assert.equal(pitches[low%12],bass,name);
+   }
+ }
 });

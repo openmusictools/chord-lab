@@ -1,12 +1,12 @@
-import {fingering} from './voicing.js'
+import {canonicalName,fingering} from './voicing.js'
 import React from 'react'
 import shapes from './shapes.json'
-export function Guitar({left=false,name,license="./chords-db-LICENSE.txt"}:{left?:boolean,name:string,license?:string}){
+export function Guitar({left=false,name,tones,license="./chords-db-LICENSE.txt"}:{left?:boolean,tones?:number[],name:string,license?:string}){
  const [i,set]=React.useState(0)
  const [trial,tryShape]=React.useState<any>()
- const list=shapes[name]||(trial?[trial]:null)
+ const list=shapes[canonicalName(name)]||(trial?[trial]:null)
  if(!list)return <div dir="rtl"><strong dir="ltr">{name}</strong><p>לא נמצא אצבוע מתאים בגיטרה</p>
- {trial===null?<p>לא נמצא פתרון אפשרי בכיוון סטנדרטי</p>:<button onClick={()=>tryShape(fingering(name))}>חשב אצבוע ניסיוני</button>}</div>
+ {trial===null?<p>לא נמצא פתרון אפשרי בכיוון סטנדרטי</p>:<button onClick={()=>tryShape(fingering(name,tones))}>חשב אצבוע ניסיוני</button>}</div>
  const [f,d]=list[i%list.length],first=Math.min(...f.filter(v=>v>0))
  const base=Math.max(...f)<=5?1:first
  const pitches=f.map((v,j)=>v<0?Infinity:v+[40,45,50,55,59,64][j])
@@ -22,7 +22,7 @@ export function Guitar({left=false,name,license="./chords-db-LICENSE.txt"}:{left
  {n>=0&&<circle r="12" fill={j===low?'#097968':'#6048d9'}/>}
  <text y="5" fill={n<0?'currentColor':'white'} fontSize="15">{n<0?'×':n===0?'○':d[j]||'•'}</text></g>)}
  </svg>
- <small>ירוק · בס {name.split('/')[1]||name.match(/^[A-G]#?/)?.[0]}　× מיתר מושתק</small>
+ <small>ירוק · בס {name.match(/\/([A-G](?:##|bb|#|b)?)$/)?.[1]||name.match(/^[A-G](?:##|bb|#|b)?/)?.[0]}　× מיתר מושתק</small>
  {license.startsWith("js/")&&list.length>1&&<button onClick={()=>set((i+1)%list.length)}>אצבוע אחר · {i%list.length+1}/{list.length}</button>}
  </div>
 }

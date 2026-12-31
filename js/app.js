@@ -16,12 +16,14 @@
     const p = new URLSearchParams(location.search);
     let storedSol = false;
     try { storedSol = localStorage.getItem('chordlab.sol') === '1'; } catch (_) { /* ignore */ }
-    return { root: p.get('root'), type: p.get('type'), c: p.get('c'), sol: p.has('sol') ? p.get('sol') === '1' : storedSol };
+    return { bass: p.get('bass') || '', root: p.get('root'), type: p.get('type'), c: p.get('c'), sol: p.has('sol') ? p.get('sol') === '1' : storedSol };
   }
   function writeUrl(mode) {
     try {
       const u = new URL(location.href);
       u.searchParams.delete('c');
+      if (chord.bass) u.searchParams.set('bass', chord.bass);
+      else u.searchParams.delete('bass');
       u.searchParams.set('root', chord.root);
       u.searchParams.set('type', chord.tonal);
       u.searchParams.set('sol', sol ? '1' : '0');
@@ -66,7 +68,7 @@
     $('types-catalog').addEventListener('click', e => {
       const b = e.target.closest('[data-catalog-type]');
       if (!b) return;
-      const next = E.build(chord.root, b.dataset.catalogType);
+      const next = E.build(chord.root, b.dataset.catalogType, chord.bass);
       if (next) { $('types-dialog').close(); setChord(next, 'push'); }
     });
     roots.addEventListener('click', (e) => { const b = e.target.closest('[data-root]'); if (b) pick(b.dataset.root, chord.acc, chord.suffix); });
@@ -126,7 +128,7 @@
   }
 
   function pick(letter, acc, suffix) {
-    const c = E.fromParts(letter, acc, suffix);
+    const c = E.fromParts(letter, acc, suffix, chord.bass);
     if (c) setChord(c, 'push');
   }
   function syncButtons() {
@@ -159,11 +161,19 @@
 
   function render() {
     const name = $('chord-name');
+    name.dataset.tones = chord.keys.map(k => k.midi % 12).join(",");
     name.textContent = chord.name;
     name.classList.remove('pop'); void name.offsetWidth; name.classList.add('pop');
     setText('chord-type', E.noteHebrewFull(chord.root) + ' · ' + chord.typeHe);
-    fillNotes($('notes-row'), chord.notes, chord.degrees);
-    $('notes-row').setAttribute('aria-label', 'תווי האקורד: ' + chord.notes.map(E.noteHebrewFull).join(', '));
+    const options = $('bass-options');
+    options.replaceChildren(new Option('שורש · ' + chord.root, ''));
+    for (const n of new Set(['C','C#','Db','D','D#','Eb','E','F','F#','Gb','G','G#','Ab','A','A#','Bb','B',chord.bass])) {
+      if (n && n !== chord.root) options.add(new Option(n, n));
+    }
+    options.value = chord.bass;
+    const notes = chord.keys.map(k => k.note);
+    fillNotes($('notes-row'), notes, chord.keys.map(k => k.degree));
+    $('notes-row').setAttribute('aria-label', 'תווי האקורד: ' + notes.map(E.noteHebrewFull).join(', '));
 
     $('aliases').textContent = chord.aliases.length ? chord.aliases.join('  ·  ') : '—';
 
@@ -176,6 +186,7 @@
       const target = new URL(location.href);
       target.search = '';
       target.hash = '';
+      if (chord.bass) target.searchParams.set('bass', chord.bass);
       target.searchParams.set('root', e.root);
       target.searchParams.set('type', chord.tonal);
       target.searchParams.set('sol', sol ? '1' : '0');
@@ -184,7 +195,7 @@
       row.setAttribute('aria-label', `הצג את האקורד ${e.name}`);
       row.addEventListener('click', (event) => {
         event.preventDefault();
-        const next = E.build(e.root, chord.tonal);
+        const next = E.build(e.root, chord.tonal, chord.bass);
         if (next) setChord(next, 'push');
       });
       list.appendChild(row);
@@ -207,7 +218,7 @@
     document.querySelector('meta[name="description"]').setAttribute('content', desc);
     const canon = document.querySelector('link[rel="canonical"]');
     if (canon) { const u = new URL(location.href); u.hash = ''; u.search = ''; u.searchParams.set('root', chord.root); u.searchParams.set('type', chord.tonal); canon.setAttribute('href', u.href); }
-    $('live').textContent = `האקורד ${chord.name}: ${chord.notes.map(E.noteHebrewFull).join(', ')}`;
+    $('live').textContent = `האקורד ${chord.name}: ${notes.map(E.noteHebrewFull).join(', ')}`;
   }
 
   function setChord(c, urlMode) {
@@ -238,14 +249,19 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
   }
   async function copyLink() {
+    const url = new URL('https://openmusictools.github.io/chord-lab/');
+    url.searchParams.set('root', chord.root);
+    url.searchParams.set('type', chord.tonal);
+    if (chord.bass) url.searchParams.set('bass', chord.bass);
+    url.searchParams.set('sol', sol ? '1' : '0');
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(url.href);
       toast('הקישור הועתק');
     } catch (_) {
       const ta = document.createElement('textarea');
-      ta.value = location.href; document.body.appendChild(ta); ta.select();
+      ta.value = url.href; document.body.appendChild(ta); ta.select();
       let ok = false; try { ok = document.execCommand('copy'); } catch (_) { /* ignore */ }
-      ta.remove(); toast(ok ? 'הקישור הועתק' : 'לא ניתן להעתיק — העתיקו מסרגל הכתובת');
+      ta.remove(); if (ok) toast('הקישור הועתק'); else prompt('העתיקו את הקישור', url.href);
     }
   }
   function loadFromUrl(initial) {
@@ -253,7 +269,7 @@
     sol = st.sol;
     let c = null;
     if (st.root !== null || st.type !== null) {
-      if (/^[A-G](?:bb|##|b|#)?$/.test(st.root || '') && st.type !== null) c = E.build(st.root, st.type);
+      if (/^[A-G](?:bb|##|b|#)?$/.test(st.root || '') && st.type !== null) c = E.build(st.root, st.type, st.bass);
       if (!c) showMsg('האקורד שבכתובת לא זוהה — מוצג C.', true);
     } else if (st.c) {
       const r = E.parse(st.c);
@@ -265,6 +281,17 @@
 
   function init() {
     buildControls();
+    const toggle = $('bass-toggle'), options = $('bass-options');
+    toggle.onclick = () => {
+      options.hidden = !options.hidden;
+      toggle.setAttribute('aria-expanded', String(!options.hidden));
+      if (!options.hidden) options.focus();
+    };
+    options.onchange = () => {
+      setChord(E.build(chord.root, chord.tonal, options.value), 'push');
+      toggle.click();
+      toggle.focus();
+    };
     $('manual-form').addEventListener('submit', onManual);
     $('manual').addEventListener('input', () => showMsg(''));
     $('sol-toggle').addEventListener('click', () => {
@@ -284,3 +311,4 @@
 
   init();
 })();
+
