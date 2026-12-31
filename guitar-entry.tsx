@@ -1,3 +1,4 @@
+import GlobalStyles from '@mui/material/GlobalStyles'
 import React,{useState,useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
 import {createPortal} from 'react-dom'
@@ -48,6 +49,13 @@ function Controls(){
  },[guitar,left])
  const chord=name.trim().replaceAll('♯','#').replaceAll('♭','b')
  return <ThemeProvider theme={themes[+light]}>
+ <GlobalStyles styles={theme=>({
+  "body button:not(.MuiButtonBase-root):not(.star),body #bass-options":{...theme.typography.button,borderRadius:18,minHeight:38,padding:"7px 14px",transition:theme.transitions.create(["box-shadow","background-color","transform"])},
+  "body :is(input,select,textarea,button,summary):focus-visible":{outline:"3px solid "+theme.palette.secondary.main,outlineOffset:3},
+  "body button:not(:disabled):active":{transform:"scale(.97)"},
+  "body dialog":{borderRadius:24,boxShadow:theme.shadows[8]},
+  "body dialog::backdrop":{background:"#12102977",backdropFilter:"blur(4px)"}
+ })}/>
  {groups.map(({node,options})=>createPortal(options.map(({text,attrs,cls},i)=><Button key={i} variant="outlined" className={cls} {...attrs}>{text}</Button>),node,node.id))}
  <ToggleButtonGroup exclusive value={guitar?'guitar':'keys'} aria-label="כלי נגינה" onChange={(_,v)=>{if(v)select(v==='guitar')}}>
  <ToggleButton id="keys-toggle" value="keys">קלידים</ToggleButton>
