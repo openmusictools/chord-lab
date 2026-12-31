@@ -1,0 +1,18 @@
+name: Chord Lab 2.1.0.1
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-2101.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v2.1.0.1 downloads/chord-lab.htm --target "$GITHUB_SHA" --title 'Chord Lab 2.1.0.1' --notes 'בחירת הבס עברה לאזור בחירת האקורד.'

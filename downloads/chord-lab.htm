@@ -345,6 +345,10 @@ body dialog[open]{max-height:90dvh;overflow:auto;max-width:94vw}
         </div>
         <p id="rare-type-note" class="type-note" hidden>נבחר סוג אקורד מהקטלוג המלא. <button id="show-selected-type" type="button" class="link-btn">הצג ברשימת הסוגים</button></p></div>
         <hr class="div">
+        <div class="bass-picker">
+          <button type="button" id="bass-toggle" aria-expanded="false" aria-controls="bass-options">שנה בס</button>
+          <div id="bass-options" hidden role="group" aria-label="צליל הבס" dir="ltr"></div>
+        </div>
         <form id="manual-form" novalidate>
           <label class="sec-lbl" for="manual">הקלדה ידנית</label>
           <div class="input-row">
@@ -364,10 +368,6 @@ body dialog[open]{max-height:90dvh;overflow:auto;max-width:94vw}
       <div class="chord-hero">
         <div class="chord-name" id="chord-name" dir="ltr"></div>
         <div class="chord-type-lbl" id="chord-type"></div>
-      </div>
-      <div class="bass-picker">
-        <button type="button" id="bass-toggle" aria-expanded="false" aria-controls="bass-options">שנה בס</button>
-        <div id="bass-options" hidden role="group" aria-label="צליל הבס" dir="ltr"></div>
       </div>
       <div class="notes-row" id="notes-row" dir="ltr" role="group"></div>
       <div class="instruments" id="material-controls"></div>
