@@ -59,3 +59,18 @@ body #copy-link{font-size:14px}
 body .card-hdr{gap:6px;flex-wrap:wrap}
 body .guitar2 .MuiButton-root{border-radius:22px}
 @media(max-width:390px){body .hdr-actions{flex-wrap:wrap;gap:4px}body .card-hdr{padding:9px}body .btn-row .MuiButton-root{padding:5px 9px}}
+.bass-picker{align-items:center}
+body #bass-options{display:grid;flex:1 0 100%;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:8px}
+body #bass-options button{border:0;border-radius:12px;min-width:0;padding:7px 0;background:var(--gold-glow);color:var(--cream);cursor:pointer}
+body #bass-options button:first-child{grid-column:span 2}
+body #bass-options [aria-pressed=true]{background:#6049d8;color:white}
+body :is(.txt-input,textarea):focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-glow)}
+body details>summary{cursor:pointer;background:var(--gold-glow);padding:12px;border-radius:14px;margin:4px 0}
+@media(prefers-reduced-motion:no-preference){
+ button.ink{position:relative;overflow:hidden}
+ button.ink::after{content:'';position:absolute;pointer-events:none;top:var(--press-y);left:var(--press-x);width:230%;aspect-ratio:1;background:currentColor;border-radius:50%;animation:labInk .38s ease-out both}
+ @keyframes labInk{from{transform:translate(-50%,-50%) scale(.02);opacity:.23}to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+ body dialog[open],#bass-options:not([hidden]),.piano-box:not([hidden]),#guitar-diagram:not([hidden]){animation:labEnter .18s ease-out}
+ @keyframes labEnter{from{opacity:.35;transform:translateY(5px)}}
+}
+@media(prefers-reduced-motion:reduce){.MuiTouchRipple-root{display:none!important}body button:active{transform:none!important}}

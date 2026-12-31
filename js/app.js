@@ -165,12 +165,7 @@
     name.textContent = chord.name;
     name.classList.remove('pop'); void name.offsetWidth; name.classList.add('pop');
     setText('chord-type', E.noteHebrewFull(chord.root) + ' · ' + chord.typeHe);
-    const options = $('bass-options');
-    options.replaceChildren(new Option('שורש · ' + chord.root, ''));
-    for (const n of new Set(['C','C#','Db','D','D#','Eb','E','F','F#','Gb','G','G#','Ab','A','A#','Bb','B',chord.bass])) {
-      if (n && n !== chord.root) options.add(new Option(n, n));
-    }
-    options.value = chord.bass;
+    if (!$('bass-options').hidden) renderBass();
     const notes = chord.keys.map(k => k.note);
     fillNotes($('notes-row'), notes, chord.keys.map(k => k.degree));
     $('notes-row').setAttribute('aria-label', 'תווי האקורד: ' + notes.map(E.noteHebrewFull).join(', '));
@@ -279,19 +274,69 @@
     setChord(c || E.parse(DEFAULT_CHORD).chord, initial ? 'replace' : null);
   }
 
+  function renderBass() {
+    const panel = $('bass-options');
+    const choices = new Set(['','C','C#','Db','D','D#','Eb','E','F','F#','Gb','G','G#','Ab','A','A#','Bb','B',chord.bass]);
+    panel.replaceChildren();
+    for (const n of choices) {
+      if (n && n === chord.root) continue;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = n || 'שורש · ' + chord.root;
+      btn.dataset.bass = n;
+      btn.setAttribute('aria-pressed', String(n === chord.bass));
+      panel.append(btn);
+    }
+  }
+
+  function press(event) {
+    const button = event.target.closest('button:not(.MuiButtonBase-root):not(:disabled)');
+    if (!button || event.button !== 0 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const r = button.getBoundingClientRect();
+    button.style.setProperty('--press-x', (event.clientX - r.left) + 'px');
+    button.style.setProperty('--press-y', (event.clientY - r.top) + 'px');
+    button.classList.remove('ink');
+    void button.offsetWidth;
+    button.classList.add('ink');
+  }
+
   function init() {
     buildControls();
     const toggle = $('bass-toggle'), options = $('bass-options');
-    toggle.onclick = () => {
-      options.hidden = !options.hidden;
-      toggle.setAttribute('aria-expanded', String(!options.hidden));
-      if (!options.hidden) options.focus();
+    document.addEventListener('pointerdown',press);
+    document.addEventListener('animationend', e => {
+      if (e.animationName === 'labInk') e.target.classList.remove('ink');
+    });
+    function showBass(open) {
+      options.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      if (open) {
+        renderBass();
+        options.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+      } else toggle.focus({preventScroll:true});
+    }
+    toggle.onclick = () => showBass(options.hidden);
+    options.onclick = e => {
+      const button = e.target.closest('[data-bass]');
+      if (!button) return;
+      const next = E.build(chord.root, chord.tonal, button.dataset.bass);
+      showBass(false);
+      if (next) setChord(next, 'push');
     };
-    options.onchange = () => {
-      setChord(E.build(chord.root, chord.tonal, options.value), 'push');
-      toggle.click();
-      toggle.focus();
+    options.onkeydown = e => {
+      if (e.key === 'Escape') { e.preventDefault(); showBass(false); return; }
+      const step = {ArrowLeft:-1,ArrowRight:1,ArrowUp:-4,ArrowDown:4}[e.key];
+      if (!step) return;
+      e.preventDefault();
+      const buttons = Array.from(options.children);
+      buttons[(buttons.indexOf(e.target)+step+buttons.length)%buttons.length].focus();
     };
+    const diagram = $('guitar-diagram');
+    new MutationObserver(records => {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || diagram.hidden) return;
+      if (!records.some(r => r.target.closest?.('svg') || r.attributeName === 'hidden')) return;
+      diagram.querySelector('svg')?.animate([{opacity:.48},{opacity:1}],{duration:150});
+    }).observe(diagram,{attributes:true,attributeFilter:['hidden','transform','x','y'],subtree:true,childList:true});
     $('manual-form').addEventListener('submit', onManual);
     $('manual').addEventListener('input', () => showMsg(''));
     $('sol-toggle').addEventListener('click', () => {
