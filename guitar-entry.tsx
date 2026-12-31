@@ -62,7 +62,7 @@ function Controls(){
  <ToggleButton id="instrument-toggle" value="guitar">גיטרה</ToggleButton>
  </ToggleButtonGroup>
  {guitar&&<FormControlLabel label="לשמאליים" control={<Switch id="left-guitar" checked={left} onChange={e=>mirror(e.target.checked)}/>}/>}
- {guitar&&createPortal(<Guitar tones={label.dataset.tones?.split(',').map(Number)} key={chord} name={chord} left={left} license="js/chords-db-LICENSE.txt"/>,box)}
+ {guitar&&createPortal(<Guitar tones={label.dataset.tones?.split(',').map(Number)} key={chord} name={chord} left={left}/>,box)}
  </ThemeProvider>
 }
 createRoot(el('material-controls')).render(<Controls/>)

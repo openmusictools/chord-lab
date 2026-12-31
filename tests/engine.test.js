@@ -204,3 +204,20 @@ test('guitar enharmonics and lowest note',async()=>{
    }
  }
 });
+
+test('guitar alternatives survive dictionary naming and contain no exact duplicates', async()=>{
+  const {guitarShapes}=await import('../src/voicing.js')
+  const catalogue=require('../src/shapes.json')
+  for(const [name,entries] of Object.entries(catalogue)){
+    const expected=new Set(entries.map(x=>JSON.stringify(x)))
+    if(/^[A-G]#?sus4?$/.test(name))for(const entry of catalogue[name.endsWith("4")?name.slice(0,-1):name+"4"]||[])expected.add(JSON.stringify(entry))
+    const unique=guitarShapes(name,catalogue)
+    assert.equal(unique.length,expected.size,name)
+    assert.deepEqual(new Set(unique.map(x=>JSON.stringify(x))),expected,name)
+    const parsed=E.parse(name)
+    if(parsed.ok&&expected.size>1)
+      assert.ok(guitarShapes(parsed.chord.name,catalogue).length>1,name+' becomes '+parsed.chord.name)
+  }
+  for(const [a,b] of [['F##m7','Gm7'],['CMadd9','Cadd9'],['C6add9/G','C69/G'],['C7#5','Caug7']])
+    assert.deepEqual(guitarShapes(a,catalogue),guitarShapes(b,catalogue))
+})

@@ -1,11 +1,12 @@
 import Button from '@mui/material/Button'
-import {canonicalName,fingering} from './voicing.js'
+import {guitarShapes,fingering} from './voicing.js'
 import React from 'react'
 import shapes from './shapes.json'
-export function Guitar({left=false,name,tones,license="./chords-db-LICENSE.txt"}:{left?:boolean,tones?:number[],name:string,license?:string}){
+export function Guitar({left=false,name,tones}:{left?:boolean,tones?:number[],name:string}){
  const [i,set]=React.useState(0)
  const [trial,tryShape]=React.useState<any>()
- const list=shapes[canonicalName(name)]||(trial?[trial]:null)
+ const saved=React.useMemo(()=>guitarShapes(name,shapes),[name])
+ const list=saved.length?saved:trial?[trial]:null
  if(!list)return <div dir="rtl"><strong dir="ltr">{name}</strong><p>לא נמצא אצבוע מתאים בגיטרה</p>
  {trial===null?<p>לא נמצא פתרון אפשרי בכיוון סטנדרטי</p>:<Button variant="contained" onClick={()=>tryShape(fingering(name,tones))}>חשב אצבוע ניסיוני</Button>}</div>
  const [f,d]=list[i%list.length],first=Math.min(...f.filter(v=>v>0))
@@ -24,6 +25,6 @@ export function Guitar({left=false,name,tones,license="./chords-db-LICENSE.txt"}
  <text y="5" fill={n<0?'currentColor':'white'} fontSize="15">{n<0?'×':n===0?'○':d[j]||'•'}</text></g>)}
  </svg>
  <small>ירוק · בס {name.match(/\/([A-G](?:##|bb|#|b)?)$/)?.[1]||name.match(/^[A-G](?:##|bb|#|b)?/)?.[0]}　× מיתר מושתק</small>
- {license.startsWith("js/")&&list.length>1&&<Button variant="contained" onClick={()=>set((i+1)%list.length)}>אצבוע אחר · {i%list.length+1}/{list.length}</Button>}
+ {list.length>1&&<Button variant="contained" onClick={()=>set(n=>(n+1)%list.length)}>אצבוע אחר · <bdi dir="ltr" aria-live="polite">{i%list.length+1}/{list.length}</bdi></Button>}
  </div>
 }
